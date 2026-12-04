@@ -17,7 +17,7 @@
   <header class="topbar">
     <div class="top-inner">
       <a class="identity" href="/" aria-label="AI 应用开发教程首页"><span class="mark" aria-hidden="true"><i></i><i></i></span><strong>AI 应用开发</strong><span class="brand-sub">实战教程</span></a>
-      <nav aria-label="学习资源"><a href="/handbook" target="_blank" rel="noopener">离线手册</a><a id="top-lab" class="lab-link" href="/lab/">打开练习室</a></nav>
+      <nav aria-label="学习资源"><a href="/handbook" target="_blank" rel="noopener">离线手册</a><a id="top-lab" class="lab-link" href="/lab/">打开练习室</a><span id="auth-user" class="auth-user" hidden></span><button id="auth-btn" type="button" class="auth-btn">登录</button></nav>
     </div>
   </header>
   <div class="layout">
@@ -42,5 +42,20 @@
       <noscript>请启用 JavaScript 后重新打开教程。</noscript>
     </main>
   </div>
+  <dialog id="login-dialog" class="login-dialog" aria-labelledby="login-title">
+    <form id="login-form" method="dialog">
+      <h2 id="login-title">登录学习账号</h2>
+      <p id="login-hint" class="hint">登录后可运行终端练习、使用练习室，并在云端保存答题与学习进度。</p>
+      <label for="login-username">账号</label>
+      <input id="login-username" name="username" autocomplete="username" required>
+      <label for="login-password">密码</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <div class="buttons">
+        <button id="login-submit" type="submit" class="primary">登录</button>
+        <button id="login-cancel" type="button">取消</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

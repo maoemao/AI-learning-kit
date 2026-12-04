@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { handleLabRequest } from '../agent_learning/server.ts';
 import { noteDocument, renderNote } from './lesson-notes.mjs';
+import { getAuthUser, handleAuthAndProgress, isSameOrigin } from './auth.ts';
 
 const labDir = new URL('../agent_learning/', import.meta.url);
 const kitDir = new URL('../', import.meta.url);
@@ -54,7 +55,8 @@ function json(res: ServerResponse, status: number, value: unknown) {
   send(res, status, 'application/json', JSON.stringify(value));
 }
 async function exercise(req: IncomingMessage, res: ServerResponse, n: number, i: number) {
-  if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) return json(res, 403, { error: '请从本机教程发起练习。' });
+  if (!isSameOrigin(req)) return json(res, 403, { error: '请从当前教程页面发起练习。' });
+  if (!getAuthUser(req)) return json(res, 401, { error: '游客仅支持浏览，请先登录后再运行练习。' });
   if (req.headers['content-type'] !== 'application/json') return json(res, 415, { error: '需要 JSON 请求。' });
   const args = compiled.get(n)?.[i];
   if (!args) return json(res, 404, { error: '本课没有这项终端练习。' });
@@ -75,8 +77,15 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = url.pathname;
+    if (await handleAuthAndProgress(req, res, path)) return;
     const run = /^\/api\/lessons\/(\d+)\/exercises\/(\d+)$/.exec(path);
     if (req.method === 'POST' && run) return await exercise(req, res, Number(run[1]), Number(run[2]));
+    if (req.method === 'POST' && path === '/api/turn' && !getAuthUser(req)) {
+      return json(res, 401, { error: '游客仅支持浏览，请先登录后再在练习室提问。' });
+    }
+    if (req.method === 'GET' && path === '/api/session' && !getAuthUser(req)) {
+      return json(res, 200, { mode: process.env.MODEL_MODE ?? 'demo', memory: null, authenticated: false });
+    }
     if (req.method === 'GET') {
       if (path === '/api/courses') return send(res, 200, 'application/json', courseData);
       if (path === '/handbook') return send(res, 200, 'text/html', readFileSync(handbookPath));

@@ -1,25 +1,10 @@
-# Dependencies
-ai-lab/node_modules/
-ai-lab/optional/e5/node_modules/
-
-# Build output (can regenerate with npm run build)
-ai-lab/dist/
-
-# Local model weights
-ai-lab/data/models/
-
-# Runtime database
-ai-lab/data/lab-memory.sqlite
-
-# Environment secrets
-ai-lab/.env
-
-# OS files
+# OS
 .DS_Store
 Thumbs.db
 
-# Editor
-.vscode/
-.idea/
-*.swp
-*.swo
+# Local secrets & runtime data
+agent_learning/.env.local
+agent_learning/data/*.sqlite
+agent_learning/data/*.sqlite-wal
+agent_learning/data/*.sqlite-shm
+*.log

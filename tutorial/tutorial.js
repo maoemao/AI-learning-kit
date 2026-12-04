@@ -6,6 +6,8 @@ const pad = n => String(n).padStart(2, '0');
 const route = (n, part) => '#lesson/' + n + '/' + part;
 let data, lesson, phase;
 let saved = { version:1, done:{}, notes:{}, quiz:{} };
+let auth = { authenticated:false, username:null };
+let syncTimer = null;
 const executions = new Map();
 
 function el(tag, text, cls) {
@@ -29,24 +31,108 @@ function button(text, action, cls) {
   node.type = 'button'; node.addEventListener('click', action);
   return node;
 }
-function storageWarning() {
+function storageWarning(msg) {
   $('storage-warning').hidden = false;
-  $('storage-warning').textContent = '浏览器无法读取或保存进度，当前页面仍可学习。';
+  $('storage-warning').textContent = msg || '浏览器无法读取或保存进度，当前页面仍可学习。';
 }
-function readProgress() {
+function emptySaved() {
+  return { version:1, done:{}, notes:{}, quiz:{} };
+}
+function hasAnyProgress(state) {
+  return Object.values(state.done || {}).some(Boolean)
+    || Object.values(state.notes || {}).some(v => String(v || '').trim())
+    || Object.values(state.quiz || {}).some(v => String(v || '').trim());
+}
+function readLocalProgress() {
   try {
     const raw = localStorage.getItem(progressKey);
-    if (!raw) return;
+    if (!raw) return emptySaved();
     const state = JSON.parse(raw);
     if (state.version !== 1 || !state.done || !state.notes || !state.quiz) throw Error();
-    saved = state;
-  } catch { storageWarning(); }
+    return state;
+  } catch { return emptySaved(); }
 }
-function write(kind, n, value) {
-  readProgress();
+async function pushProgressToServer() {
+  if (!auth.authenticated) return;
+  try {
+    const res = await fetch('/api/progress', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(saved),
+    });
+    if (res.status === 401) {
+      auth = { authenticated:false, username:null };
+      updateAuthUI();
+      openLogin('登录状态已过期，请重新登录以保存进度。');
+    } else if (!res.ok) {
+      storageWarning('云端进度保存失败，请检查网络连接。');
+    } else {
+      $('storage-warning').hidden = true;
+    }
+  } catch {
+    storageWarning('云端进度保存失败，请检查网络连接。');
+  }
+}
+async function loadProgress() {
+  if (!auth.authenticated) {
+    saved = emptySaved();
+    return;
+  }
+  try {
+    const res = await fetch('/api/progress');
+    if (res.ok) {
+      const remote = await res.json();
+      const local = readLocalProgress();
+      if (!hasAnyProgress(remote) && hasAnyProgress(local)) {
+        saved = local;
+        await pushProgressToServer();
+      } else {
+        saved = remote;
+        try { localStorage.setItem(progressKey, JSON.stringify(saved)); } catch {}
+      }
+      return;
+    }
+  } catch {}
+  saved = readLocalProgress();
+}
+function write(kind, n, value, immediate = false) {
+  if (!auth.authenticated) {
+    openLogin('游客模式仅支持浏览，请登录后答题并保存进度。');
+    return;
+  }
   saved[kind][n] = value;
   saved.updated = new Date().toISOString();
-  try { localStorage.setItem(progressKey, JSON.stringify(saved)); } catch { storageWarning(); }
+  try { localStorage.setItem(progressKey, JSON.stringify(saved)); } catch {}
+  clearTimeout(syncTimer);
+  if (immediate) pushProgressToServer();
+  else syncTimer = setTimeout(pushProgressToServer, 400);
+}
+function updateAuthUI() {
+  const userEl = $('auth-user');
+  const btn = $('auth-btn');
+  if (auth.authenticated) {
+    userEl.textContent = auth.username;
+    userEl.hidden = false;
+    btn.textContent = '退出';
+  } else {
+    userEl.hidden = true;
+    btn.textContent = '登录';
+  }
+}
+function openLogin(hintText) {
+  const dialog = $('login-dialog');
+  $('login-hint').textContent = hintText || '登录后可运行终端练习、使用练习室，并在云端保存答题与学习进度。';
+  $('login-error').hidden = true;
+  $('login-password').value = '';
+  if (!dialog.open) dialog.showModal();
+  ($('login-username').value ? $('login-password') : $('login-username')).focus();
+}
+async function checkAuth() {
+  try {
+    const res = await fetch('/api/auth/me');
+    if (res.ok) auth = await res.json();
+  } catch {}
+  updateAuthUI();
 }
 function currentPosition() {
   const match = /^#lesson\/(\d+)\/(read|practice|review|notes)$/.exec(location.hash);
@@ -190,12 +276,24 @@ function commandBox(l, line) {
       output.textContent = run?.output ?? '';
     }
     const runButton = button('运行本条练习', async () => {
+      if (!auth.authenticated) {
+        openLogin('游客仅支持浏览，请先登录后再运行终端练习。');
+        return;
+      }
       if (executions.get(key)?.busy) return;
       executions.set(key,{ busy:true, status:'正在 agent_learning 中执行…' });
       refresh();
       try {
         const res = await fetch('/api/lessons/' + l.n + '/exercises/' + id, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
         const result = await res.json();
+        if (res.status === 401) {
+          auth = { authenticated:false, username:null };
+          updateAuthUI();
+          executions.delete(key);
+          refresh();
+          openLogin(result.error || '请先登录后再运行练习。');
+          return;
+        }
         if (!res.ok) throw Error(result.error || '练习未能启动');
         const expected = (line.includes('eval:broken') && result.output.includes('6/7 个场景通过'))
           || (line.includes('lab:mcp -- iphone-99') && result.output.includes('参数无效'))
@@ -266,19 +364,32 @@ function field(l,kind,title) {
   input.id = 'field-' + kind;
   label.htmlFor=input.id; input.maxLength=100000;
   input.value=saved[kind][l.n] ?? '';
+  if (!auth.authenticated) {
+    input.disabled = true;
+    input.placeholder = '登录后可在此填写并保存…';
+  }
   input.addEventListener('input',()=>write(kind,l.n,input.value));
   return [label,input];
 }
 function review(l,pane) {
+  if (!auth.authenticated) {
+    const banner = el('div', undefined, 'guest-banner');
+    banner.append(
+      el('span', '当前为游客浏览模式：仅可阅读题目与参考答案，登录后才可答题并云端保存进度。'),
+      button('立即登录', () => openLogin(), 'primary')
+    );
+    pane.append(banner);
+  }
   pane.append(el('h3','验收标准'),el('p',l.accept,'analogy'),el('h3','常见误区'),el('p',l.pitfall),el('h3','课后自测'));
   pane.append(...field(l,'quiz',l.quiz));
   const answer=el('details',undefined,'answer');
   answer.append(el('summary','展开参考答案'),el('p',l.answer)); pane.append(answer);
-  pane.append(...field(l,'notes','我的实验记录'),el('p','测验和记录自动保存在当前浏览器。','hint'));
+  pane.append(...field(l,'notes','我的实验记录'),el('p', auth.authenticated ? '测验和记录自动保存到云端账号。' : '登录后自动云端保存测验与实验记录。','hint'));
   const label=el('label');
   const check=el('input'); check.type='checkbox'; check.checked=saved.done[l.n] === true;
   check.id='done';
-  check.onchange=()=>{write('done',l.n,check.checked);progress();pager();};
+  if (!auth.authenticated) check.disabled = true;
+  check.onchange=()=>{write('done',l.n,check.checked,true);progress();pager();};
   label.append(check,document.createTextNode(' 已完成本课')); pane.append(label);
 }
 function pager() {
@@ -288,11 +399,17 @@ function pager() {
   else if (n>1) bar.append(link('上一课',route(n-1,'review'),'action'));
   if (i<2) bar.append(link('下一步 · '+phases[i+1][1],route(n,phases[i+1][0]),'action primary next'));
   else if (n<data.lessons.length) {
-    const next=button(saved.done[n] ? '进入下一课' : '完成并进入下一课',()=>{
-      write('done',n,true); location.hash=route(n+1,'read');
-    },'primary next');
-    bar.append(next);
-  } else if (!saved.done[n]) bar.append(button('完成第 50 课',()=>{write('done',n,true);render();},'primary next'));
+    if (!auth.authenticated) {
+      bar.append(link('浏览下一课', route(n+1,'read'), 'action primary next'));
+    } else {
+      const next=button(saved.done[n] ? '进入下一课' : '完成并进入下一课',()=>{
+        write('done',n,true,true); location.hash=route(n+1,'read');
+      },'primary next');
+      bar.append(next);
+    }
+  } else if (!auth.authenticated) {
+    bar.append(button('登录后记录完课进度', () => openLogin(), 'primary next'));
+  } else if (!saved.done[n]) bar.append(button('完成第 50 课',()=>{write('done',n,true,true);render();},'primary next'));
   else bar.append(el('span','已完成第 50 课 · 共学完 '+data.lessons.filter(l=>saved.done[l.n]).length+' 课','status next'));
 }
 function render() {
@@ -339,7 +456,45 @@ try {
     try { position=localStorage.getItem(positionKey); } catch { storageWarning(); }
     history.replaceState(null,'',/^#lesson\/\d+\/(read|practice|review)$/.test(position || '') ? position : route(1,'read'));
   }
-  readProgress(); buildMenu(); render();
+  await checkAuth();
+  await loadProgress();
+  buildMenu(); render();
+  $('auth-btn').addEventListener('click', async () => {
+    if (!auth.authenticated) { openLogin(); return; }
+    await fetch('/api/auth/logout', { method:'POST' });
+    auth = { authenticated:false, username:null };
+    saved = emptySaved();
+    updateAuthUI();
+    render();
+  });
+  $('login-cancel').addEventListener('click', () => $('login-dialog').close());
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('login-error').hidden = true;
+    $('login-submit').disabled = true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          username: $('login-username').value.trim(),
+          password: $('login-password').value,
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw Error(body.error || '登录失败');
+      auth = body;
+      updateAuthUI();
+      await loadProgress();
+      $('login-dialog').close();
+      render();
+    } catch (err) {
+      $('login-error').textContent = err.message;
+      $('login-error').hidden = false;
+    } finally {
+      $('login-submit').disabled = false;
+    }
+  });
   document.querySelector('.skip').onclick=e=>{
     e.preventDefault(); $('reader').focus(); $('reader').scrollIntoView();
   };
@@ -348,8 +503,7 @@ try {
     render();
     if (location.hash !== route(lesson.n,'notes')) { $('reader').focus({preventScroll:true}); window.scrollTo(0,0); }
   });
-  window.addEventListener('pageshow',e=>{if(e.persisted){readProgress();render();}});
-  window.addEventListener('storage',e=>{if(e.key===progressKey){readProgress();progress();if(phase==='review' && !document.activeElement?.matches('textarea')) render();}});
+  window.addEventListener('pageshow',async e=>{if(e.persisted){await checkAuth();await loadProgress();render();}});
   function menu(open) {
     document.querySelector('.sidebar').classList.toggle('open',open);
     $('toggle-menu').setAttribute('aria-expanded',String(open)); $('toggle-menu').textContent=open ? '收起目录' : '展开目录';

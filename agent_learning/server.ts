@@ -29,7 +29,11 @@ function json(res: ServerResponse, status: number, value: unknown) {
 }
 
 async function turn(req: IncomingMessage, res: ServerResponse) {
-  if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: '仅接受本页请求' });
+  if (req.headers.origin) {
+    let same = false;
+    try { same = new URL(req.headers.origin).host === req.headers.host; } catch { same = false; }
+    if (!same) return json(res, 403, { error: '仅接受本页请求' });
+  }
   if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: '请发送 JSON' });
   // 请求体可能分几段送达。先按字节限制整个请求，拼齐后再解析 JSON、检查问题长度。
   let bytes = 0;

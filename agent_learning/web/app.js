@@ -138,7 +138,13 @@ try {
   if (!response.ok) throw new Error();
   const session = await response.json();
   $('mode').textContent = session.mode === 'demo' ? '离线脚本模型' : '真实模型 · 模拟账本';
-  showMemory(session.memory);
+  if (session.authenticated === false) {
+    for (const control of form.elements) control.disabled = true;
+    $('memory').innerHTML = '当前为游客浏览模式，请先<a href="/">返回教程首页登录</a>后再使用练习室。';
+    $('chat').querySelector('.empty').textContent = '游客仅支持浏览，登录后可在练习室发起提问并保存偏好。';
+  } else {
+    showMemory(session.memory);
+  }
 } catch {
   $('mode').textContent = '后端未连接'; $('memory').textContent = '读取失败';
 }
