@@ -4,16 +4,17 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const COOKIE_NAME = 'ai50_session';
+const COOKIE_NAME = 'tony_sso';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2MB for progress JSON
 
-const authUser = (process.env.AUTH_USER || 'tony').trim();
-const authPass = process.env.AUTH_PASS || 'ai50';
-const authSecret = process.env.AUTH_SECRET || createHash('sha256').update(`ai50:${authUser}:${authPass}`).digest('hex');
+const authUser = (process.env.SSO_USER || process.env.AUTH_USER || 'tony').trim();
+const authPass = process.env.SSO_PASS || process.env.AUTH_PASS || 'ai50';
+const authSecret = process.env.SSO_SECRET || process.env.AUTH_SECRET || createHash('sha256').update(`ai50:${authUser}:${authPass}`).digest('hex');
+const cookieDomain = (process.env.SSO_COOKIE_DOMAIN || process.env.AUTH_COOKIE_DOMAIN || '').trim();
 
-if (!process.env.AUTH_PASS) {
-  console.warn('[auth] 未配置 AUTH_PASS，当前使用默认密码 ai50；上线前请在 agent_learning/.env.local 中设置 AUTH_PASS。');
+if (!process.env.SSO_PASS && !process.env.AUTH_PASS) {
+  console.warn('[auth] 未配置 SSO_PASS/AUTH_PASS，当前使用默认密码 ai50；上线前请在共享环境变量或 .env.local 中设置。');
 }
 
 const dataDir = new URL('../agent_learning/data/', import.meta.url);
@@ -97,6 +98,12 @@ export function isSameOrigin(req: IncomingMessage): boolean {
 
 function isHttps(req: IncomingMessage): boolean {
   return req.headers['x-forwarded-proto'] === 'https' || req.headers.origin?.startsWith('https://') === true;
+}
+
+function cookieAttrs(req: IncomingMessage, maxAge: number) {
+  const secure = isHttps(req) ? '; Secure' : '';
+  const domain = cookieDomain && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') ? `; Domain=${cookieDomain}` : '';
+  return `HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${domain}${secure}`;
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown, extraHeaders: Record<string, string> = {}) {
@@ -190,12 +197,11 @@ export async function handleAuthAndProgress(req: IncomingMessage, res: ServerRes
       }
       attempts.delete(ip);
       const token = createToken(authUser);
-      const secure = isHttps(req) ? '; Secure' : '';
       sendJson(
         res,
         200,
         { authenticated: true, username: authUser },
-        { 'Set-Cookie': `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE}${secure}` }
+        { 'Set-Cookie': `${COOKIE_NAME}=${token}; ${cookieAttrs(req, SESSION_MAX_AGE)}` }
       );
     } catch (e) {
       const err = e as { status?: number; message?: string };
@@ -206,12 +212,11 @@ export async function handleAuthAndProgress(req: IncomingMessage, res: ServerRes
 
   if (req.method === 'POST' && path === '/api/auth/logout') {
     if (!isSameOrigin(req)) { sendJson(res, 403, { error: '非法来源请求。' }); return true; }
-    const secure = isHttps(req) ? '; Secure' : '';
     sendJson(
       res,
       200,
       { authenticated: false, username: null },
-      { 'Set-Cookie': `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}` }
+      { 'Set-Cookie': `${COOKIE_NAME}=; ${cookieAttrs(req, 0)}` }
     );
     return true;
   }
