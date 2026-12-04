@@ -1,0 +1,30 @@
+{
+  "project": "agent_learning",
+  "date": "2026-12-02",
+  "node": "22.23.3",
+  "mode": "离线脚本、模拟账本、本地规格资料、stdio MCP 和本机 Ollama 嵌入",
+  "passed": {
+    "npm test": "19/19",
+    "npm run eval -- --trace": "7/7",
+    "npm run eval:broken -- --trace": "6/7，故意忽略钱包偏好的场景按预期失败，退出码 1",
+    "npm run specs -- 屏幕": "返回两款标准机型的屏幕证据 ID、字段和各自的 Apple 来源",
+    "npm run specs -- 今日售价": "两份资料均返回未收录",
+    "HTTP 与网页": "临时数据库运行服务，首页可打开，向 /api/turn 查询全部钱包得到 50000.00 元。",
+    "离线手册": "临时 Chrome 配置验证 50 个课节、课程搜索、进度与笔记重载、导出包含现行命令的完整 Markdown。",
+    "npm run lab:search": "八条规格做精确余弦排序。离线查「处理器」命中「指纹传感器」的器字，查「今日售价」八条分数全为零。",
+    "npm run lab:search -- --ollama": "本机 nomic-embed-text（768 维），无截断。芯片首位 iphone-8/芯片 0.6263；处理器首位 iphone-17/解锁 0.6352，次位 iphone-8/芯片 0.6261；今日售价首位 iphone-8/芯片 0.5492，原文无价格。",
+    "npm run lab:mcp": "2025-11-25，stdio 子进程握手、列工具、读取芯片与解锁、有效型号缺字段、未知型号出错和关闭。",
+    "npm run lab:trace": "默认问法两版读到 alipay，查账参数分别为 alipay 与 all，评分 4/4 和 2/4。点名银行卡则都传 bank，均得 4/4。",
+    "网页助手经 MCP 查规格": "离线模型选择 read_iphone_spec，后端经独立 stdio 进程取得本轮证据。iPhone 17 芯片 A19、iPhone 8 芯片 A11 仿生，今日售价返回本地未收录。",
+    "npm run lab:retry": "固定 HTTP 回执，429→200 发送两次，401 发送一次，持续 429 最多发送两次。模拟账本：引用改写执行两次工具，银行卡超时只执行一次查账。",
+    "npm run lab:backpack": "字符预算 1200 时输入为 665，无需回读。320 时两轮输入为 283 和 281；按编号重读屏幕原文并保留 6.27 英寸与来源。280 停止，281 可回答。"
+  },
+  "not_run": [
+    "真实聊天模型的决策与实际交易",
+    "ANN、第三方 MCP Host、LangGraph、SSE、OpenTelemetry 和部署"
+  ],
+  "materials": [
+    "https://support.apple.com/zh-cn/111976",
+    "https://support.apple.com/zh-cn/125089"
+  ]
+}

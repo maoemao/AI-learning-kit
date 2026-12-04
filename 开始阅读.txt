@@ -1,0 +1,14 @@
+AI 应用开发深入学习 · 50 期
+
+逐课教程网站
+在终端进入 /Users/tony.zou/Desktop/demo/AI-50-learning-kit，运行 npm start。
+打开 http://127.0.0.1:4320/，从「理解原理」进入「动手练习」，再做「自测验收」。
+这个命令会一并启动练习室。保留终端，点课程右上角「打开练习室」，也可以直接访问 http://127.0.0.1:4320/lab/。
+
+1. 双击「AI应用开发深入学习-50期离线手册.html」读课；每课笔记见 notes/learning-notes.md。
+2. 当前配套项目在 agent_learning/。用 Node.js 22.18 或以上，在该目录运行 npm run dev。
+3. 打开 http://127.0.0.1:4317。先问「我的全部钱包一共有多少钱？」，再展开工具记录。
+4. 在同一项目目录运行 npm run specs -- 屏幕，对照 iPhone 8 与 iPhone 17 的规格和 Apple 来源。
+5. npm test 检查程序，npm run eval -- --trace 显示离线实验经过。真实模型配置见 agent_learning/README.md。
+6. 要回看以前的例子和实测数据，打开对应课程的学习笔记，点「扩展阅读」。离线手册中也能原地展开。
+7. 手册进度保存在浏览器，可用“备份 JSON”导出。验证记录见 reports/验证报告.json。

@@ -1,40 +1,70 @@
-# AI 应用开发深入学习 · 50 期学习仓库
+# AI 应用开发 · 50 期学习项目
 
-个人 AI 学习项目，基于"AI 应用开发深入学习 50 期"教学包整理。
+[教程网站](http://127.0.0.1:4320/) · [配套练习室](http://127.0.0.1:4320/lab/) · [离线手册](AI应用开发深入学习-50期离线手册.html)
 
-## 快速开始
+从手册读原理，到 `agent_learning` 做实验。项目用钱包助手演示模型、工具和记忆怎样配合；需要文档证据时，用 iPhone 8 和 iPhone 17 两份标准机型介绍做对照。
 
-1. **通读手册** — 打开 `00-handbook/AI应用开发深入学习-50期离线手册.html`，浏览 50 课全景
-2. **搭建环境** — 进入 `ai-lab/`，按 README 跑通代码
-3. **按阶段学习** — 从 `01-llm-basics/` 开始，每阶段精读 + 动手
+## 启动逐课教程网站
 
-## 目录结构
-
-```
-├── 00-handbook/          离线阅读资料（手册、原始文件）
-├── 01-llm-basics/        阶段一：LLM 与开发基础（5 课）
-├── 02-rag-basics/        阶段二：RAG 基础与真实检索（7 课）
-├── 03-advanced-rag/      阶段三：高级 RAG 与质量评估（8 课）
-├── 04-workflow-agent/    阶段四：Workflow 与 Agent（8 课）
-├── 05-mcp-memory/        阶段五：MCP、Skills 与 Memory（8 课）
-├── 06-engineering/       阶段六：工程化与安全（8 课）
-├── 07-capstone/          阶段七：综合项目交付（6 课）
-├── ai-lab/               官方配套 TypeScript 实践代码（保持原样）
-└── notes/                个人笔记与总结
-```
-
-## 环境要求
-
-- Node.js ≥ 22.13（实测 22.23.3）
-- 默认 extractive 模式无需模型；接真实模型需 Ollama 或云端 API key
-
-## 配套代码快速验证
+在学习包根目录用 Node.js 22.18 或更高版本运行，无需安装 npm 依赖。
 
 ```sh
-cd ai-lab
-npm ci
-npm run build
-npm run ingest
-npm test
-npm start          # http://127.0.0.1:8787
+cd /Users/tony.zou/Desktop/demo/AI-50-learning-kit
+npm start
 ```
+
+打开[本地教程首页](http://127.0.0.1:4320/)。一个服务同时提供 50 期教程和配套练习室。保留这个终端，按 `Ctrl+C` 可停止。4320 被占用时运行 `TUTORIAL_PORT=4321 npm start`，打开终端打印的地址。
+
+1. 在目录里选一课，依次点「理解原理」「动手练习」「自测验收」。窄屏点「展开目录」可切换课程。
+2. 第 1 课点「运行本条练习」，即可看到 `agent_learning` 的实际终端输出。第 48 课点「打开网页练习」，带着预填的 iPhone 问题进入助手，点「发送」查看工具回执，再点「返回本课练习」。
+3. 在验收页写测验答案和实验记录，点「完成并进入下一课」。用同一浏览器、同一地址回到首页会续读上次的环节。以前双击 HTML 保存的进度，可在原手册用「备份 JSON」导出，再到网站右上角「离线手册」导入。
+
+每课的「本课学习笔记」默认折叠。打开后再点「扩展阅读」，可以就地查看这课的补充例子和历史实验结果。网站从 `notes/lesson-XX-notes.md` 读取笔记，离线手册也能直接展开。修改笔记后，在根目录运行 `node tutorial/sync-notes.mjs` 可将新版笔记嵌入离线手册。
+
+课程内容直接读取本仓库的离线手册，修改手册后重启教程即可。默认使用离线脚本，模型配置沿用 `agent_learning/.env.local`。含 `--ollama` 的向量练习需启动本机 Ollama 并准备好嵌入模型。
+
+## 启动钱包与购物练习
+
+需要 Node.js 22.18 或更高版本。项目使用 Node 自带的 HTTP 与 SQLite。在本项目根目录运行以下命令。
+
+```sh
+cd agent_learning
+npm run dev
+```
+
+打开 [本机学习页面](http://127.0.0.1:4317)，先问「我的全部钱包一共有多少钱？」。默认离线脚本会请求工具查账、求和，页面右侧能看到每一步。模拟账本里支付宝有 5,000 元，银行卡有 45,000 元。按 `Ctrl+C` 停止服务。端口已占用时可复用已开的页面，或用 `PORT=4318 npm run dev` 并访问终端显示的地址。
+
+## 在终端做对照
+
+另开终端进入 `agent_learning` 后执行。规格查询直接读两份本地 JSON，可以在网页服务关闭时使用。
+
+| 命令 | 实际做什么 |
+| --- | --- |
+| `npm run specs` | 并排阅读两款机型的介绍、屏幕、芯片、解锁、重量和官方来源。 |
+| `npm run specs -- 屏幕` | 只取屏幕字段，观察型号、单位和 iPhone 17 的测量说明。 |
+| `npm run specs -- 今日售价` | 演练资料没有答案时的行为。购物页的 10,000 元只用于虚构商品。 |
+| `npm test` | 检查工具、发布规则、记忆和购物预览。 |
+| `npm run eval -- --trace` | 展开 7 个离线场景的记忆、工具、引用与答案。 |
+| `npm run eval:broken -- --trace` | 故意忽略偏好，预期 6/7 并返回非零，方便定位第一处差异。 |
+
+真实模型按[项目说明](agent_learning/README.md)设置 `.env.local` 后单独运行。苹果资料摘自两个独立的技术规格页，原文和单位可逐项核对。[iPhone 8](https://support.apple.com/zh-cn/111976) · [iPhone 17](https://support.apple.com/zh-cn/125089)
+
+## 按顺序做三个架构练习
+
+1. [网页助手通过 MCP 查 iPhone 规格](notes/lesson-48-notes.md)。在网页对照芯片与今日售价，展开同一轮的 MCP 调用和回信。
+2. [失败后该重试哪一步](notes/lesson-04-notes.md)。对照 429 和 401，再看草稿改写与银行卡超时。
+3. [书包压缩后找回原文](notes/lesson-02-notes.md)。改变字符预算，沿屏幕证据编号找回 6.27 英寸的测量说明。
+
+## 资料位置
+
+三个终端练习的逐步说明可从笔记直接进入。先做 [iPhone 检索对照](notes/lesson-09-notes.md)，再做 [MCP 规格服务](notes/lesson-29-notes.md) 和 [钱包故障定位](notes/lesson-43-notes.md)。每一步都有预测题、可复制命令和观察点。
+
+| 位置 | 用途 |
+| --- | --- |
+| [agent_learning/](agent_learning/) | 当前唯一维护的 demo。本机原有的同名入口也指向这里。 |
+| [规格材料](agent_learning/materials/) | 两个 JSON 分别保存型号、介绍、四个字段和 Apple 来源。 |
+| [notes/](notes/learning-notes.md) | 当前 50 课的命令、示例和验收。 |
+| [验证记录](reports/验证报告.json) | 当前 demo 的实测范围。 |
+| [手册预览](assets/手册预览.png) | 本版学习首页截图。 |
+
+离线手册的文件名和学习进度格式延用原版本。切换浏览器或移动文件前，可先用手册中的“备份 JSON”保存进度。

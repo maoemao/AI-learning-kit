@@ -1,0 +1,9 @@
+{
+  "name": "ai-50-tutorial",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=agent_learning/.env.local tutorial/server.ts"
+  }
+}

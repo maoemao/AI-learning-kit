@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d1d20" media="(prefers-color-scheme: dark)">
+  <title>AI 应用开发 · 50 期实战教程</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/appearance.css">
+  <link rel="stylesheet" href="/tutorial.css">
+  <link rel="stylesheet" href="/note.css">
+  <script type="module" src="/tutorial.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reader">跳到课程正文</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="identity" href="/" aria-label="AI 应用开发教程首页"><span class="mark" aria-hidden="true"><i></i><i></i></span><strong>AI 应用开发</strong><span class="brand-sub">实战教程</span></a>
+      <nav aria-label="学习资源"><a href="/handbook" target="_blank" rel="noopener">离线手册</a><a id="top-lab" class="lab-link" href="/lab/">打开练习室</a></nav>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="课程导航">
+      <div class="side-head"><h2>课程目录</h2><button id="toggle-menu" type="button" aria-controls="course-menu" aria-expanded="false">展开目录</button></div>
+      <div class="progress-label"><label for="progress">学习进度</label><span id="progress-count">0 / 50</span></div>
+      <progress id="progress" max="50" value="0"></progress>
+      <nav id="course-menu" aria-label="分阶段课程"></nav>
+    </aside>
+    <main id="reader" tabindex="-1">
+      <div class="context"><span>课程手册</span><span class="slash">/</span><span id="stage-name">载入课程中…</span></div>
+      <div id="course" hidden>
+        <header class="cover">
+          <div class="cover-text"><div id="lesson-no" class="lesson-no"></div><h1 id="title"></h1><p id="goal"></p></div>
+          <div id="shelf" class="shelf" aria-hidden="true"></div>
+        </header>
+        <nav class="steps" id="step-nav" aria-label="本课步骤"></nav>
+        <section id="pane" aria-labelledby="pane-heading"></section>
+        <nav class="pager" id="pager" aria-label="阅读顺序"></nav>
+      </div>
+      <p id="load-error" role="alert" hidden></p><p id="storage-warning" role="status" hidden></p>
+      <noscript>请启用 JavaScript 后重新打开教程。</noscript>
+    </main>
+  </div>
+</body>
+</html>

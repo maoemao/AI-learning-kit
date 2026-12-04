@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>苹果手机购物实验室</title>
+  <link rel="stylesheet" href="/appearance.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar"><strong>苹果手机购物实验室</strong><a id="return-course" hidden>返回本课练习</a><span id="mode">连接中…</span></div></header>
+  <main class="wrap">
+    <h1>跟着一次提问，看懂工具调用。</h1>
+    <p class="intro">查询 iPhone 官方规格，或用模拟钱包练习购机。右侧可展开每轮的工具请求、回执和最终回答。</p>
+    <div class="workspace">
+      <section class="panel">
+        <div class="heading"><h2>客户对话</h2></div>
+        <div id="chat" class="chat" role="log" aria-label="本页对话"><p class="empty">先问「我的余额有多少」，观察一次完整的查询。</p></div>
+        <form id="form">
+          <label for="question">你的问题</label>
+          <div class="input-row"><input id="question" name="question" maxlength="500" value="我的余额有多少" autocomplete="off" required><button id="send" type="submit">发送</button></div>
+          <div class="examples" aria-label="示例问题">
+            <button type="button">我的余额有多少</button><button type="button">以后只看支付宝</button><button type="button">以后只看银行卡</button><button type="button">以后默认看全部钱包</button>
+            <button type="submit" value="bank_timeout" formnovalidate>演练：银行卡超时</button>
+          </div>
+          <fieldset class="phone-examples">
+            <legend>查 iPhone 标准版规格 · Apple 本地资料</legend>
+            <div class="examples"><button type="button">iPhone 17 用什么芯片？</button><button type="button">iPhone 17 今日售价是多少？</button><button type="button">iPhone 8 用什么芯片？</button></div>
+          </fieldset>
+          <fieldset class="phone-examples">
+            <legend>苹果手机售价 10,000 元 · 支付宝 5,000 元 · 银行卡 45,000 元</legend>
+            <!-- 按钮文字便于并排比较，data-question 保存真正提交给 /api/turn 的完整问题。 -->
+            <div class="examples">
+              <button type="button" data-question="用银行卡买一部苹果手机，预算 5000 元。">银行卡 · 预算 5,000 元</button>
+              <button type="button" data-question="用银行卡买一部苹果手机，预算 20000 元。">银行卡 · 预算 20,000 元</button>
+              <button type="button" data-question="用支付宝买一部苹果手机，预算 20000 元。">支付宝 · 预算 20,000 元</button>
+            </div>
+          </fieldset>
+        </form>
+        <div class="memory"><h3>SQLite 中的偏好</h3><p id="memory">读取中…</p></div>
+      </section>
+      <section class="panel">
+        <div class="heading"><h2>执行记录</h2><span id="steps"></span></div>
+        <div id="turn-picker" hidden><label for="trace-turn">查看哪一轮</label><select id="trace-turn"></select></div>
+        <div id="trace" class="trace" aria-live="polite"><p class="empty">发起提问后，这里会显示本轮走过的节点。</p></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
