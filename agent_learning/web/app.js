@@ -6,7 +6,7 @@ if (location.pathname === '/lab/') {
   const params = new URLSearchParams(location.hash.slice(1));
   const lesson = Number(params.get('lesson'));
   if (Number.isInteger(lesson) && lesson >= 1 && lesson <= 50) {
-    $('return-course').href = '/#lesson/' + lesson + '/practice';
+    $('return-course').href = '../#lesson/' + lesson + '/practice';
     $('return-course').hidden = false;
   }
   if (params.get('question')) $('question').value = params.get('question').slice(0, 500);
@@ -109,7 +109,7 @@ form.addEventListener('submit', async event => {
   $('trace').textContent = '后端正在执行本轮对话…';
   try {
     // scenario 只控制本次模拟账本的可读性；模型从工具的返回数据判断该如何回答。
-    const response = await fetch('/api/turn', {
+    const response = await fetch('../api/turn', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, scenario }),
     });
     // server.ts 把本轮结果一次性送回。左边从 answer 和 card 展示答复，右边把同一份结果中的 trace 展开。
@@ -134,7 +134,7 @@ for (const button of document.querySelectorAll('.examples button[type="button"]'
   button.addEventListener('click', () => { $('question').value = button.dataset.question ?? button.textContent; form.requestSubmit(); });
 }
 try {
-  const response = await fetch('/api/session');
+  const response = await fetch('../api/session');
   if (!response.ok) throw new Error();
   const session = await response.json();
   $('mode').textContent = session.mode === 'demo' ? '离线脚本模型' : '真实模型 · 模拟账本';

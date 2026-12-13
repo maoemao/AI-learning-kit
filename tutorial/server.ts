@@ -106,7 +106,7 @@ const server = createServer(async (req, res) => {
       }
       if (path === '/reports/' + encodeURIComponent('验证报告.json'))
         return send(res, 200, 'application/json', readFileSync(new URL('reports/验证报告.json', kitDir)));
-      if (path === '/lab') { res.writeHead(302, { Location: '/lab/' }); return res.end(); }
+      if (path === '/lab') { res.writeHead(302, { Location: 'lab/' }); return res.end(); }
       if (path === '/lab/') req.url = '/';
     }
     await handleLabRequest(req, res);

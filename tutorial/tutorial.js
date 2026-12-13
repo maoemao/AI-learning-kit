@@ -55,7 +55,7 @@ function readLocalProgress() {
 async function pushProgressToServer() {
   if (!auth.authenticated) return;
   try {
-    const res = await fetch('/api/progress', {
+    const res = await fetch('api/progress', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(saved),
@@ -79,7 +79,7 @@ async function loadProgress() {
     return;
   }
   try {
-    const res = await fetch('/api/progress');
+    const res = await fetch('api/progress');
     if (res.ok) {
       const remote = await res.json();
       const local = readLocalProgress();
@@ -129,7 +129,7 @@ function openLogin(hintText) {
 }
 async function checkAuth() {
   try {
-    const res = await fetch('/api/auth/me');
+    const res = await fetch('api/auth/me');
     if (res.ok) auth = await res.json();
   } catch {}
   updateAuthUI();
@@ -175,7 +175,7 @@ function buildMenu() {
 function labURL(n, question = '') {
   const params = new URLSearchParams({ lesson:String(n) });
   if (question) params.set('question', question);
-  return '/lab/#' + params;
+  return 'lab/#' + params;
 }
 function suggestedQuestion(l) {
   const cmds = data.commands[l.n];
@@ -223,7 +223,7 @@ function studyNote(n) {
     loading = true;
     body.textContent = '正在读取笔记…';
     try {
-      const res = await fetch('/notes/lesson-' + pad(n) + '-notes.md?inline');
+      const res = await fetch('notes/lesson-' + pad(n) + '-notes.md?inline');
       if (!res.ok) throw Error();
       body.innerHTML = await res.text();
       loaded = true;
@@ -284,7 +284,7 @@ function commandBox(l, line) {
       executions.set(key,{ busy:true, status:'正在 agent_learning 中执行…' });
       refresh();
       try {
-        const res = await fetch('/api/lessons/' + l.n + '/exercises/' + id, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+        const res = await fetch('api/lessons/' + l.n + '/exercises/' + id, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
         const result = await res.json();
         if (res.status === 401) {
           auth = { authenticated:false, username:null };
@@ -448,7 +448,7 @@ function render() {
 }
 
 try {
-  const res=await fetch('/api/courses');
+  const res=await fetch('api/courses');
   if (!res.ok) throw Error();
   data=await res.json();
   if (!location.hash) {
@@ -461,7 +461,7 @@ try {
   buildMenu(); render();
   $('auth-btn').addEventListener('click', async () => {
     if (!auth.authenticated) { openLogin(); return; }
-    await fetch('/api/auth/logout', { method:'POST' });
+    await fetch('api/auth/logout', { method:'POST' });
     auth = { authenticated:false, username:null };
     saved = emptySaved();
     updateAuthUI();
@@ -473,7 +473,7 @@ try {
     $('login-error').hidden = true;
     $('login-submit').disabled = true;
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('api/auth/login', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({

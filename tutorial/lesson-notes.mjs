@@ -38,7 +38,7 @@ md.renderer.rules.link_open = (tokens, i, options, env, renderer) => {
   } else if (next) {
     token.attrSet('href', env.offline ? '#study-note-' + Number(next[1]) : '/#lesson/' + Number(next[1]) + '/notes');
   } else if (href === 'learning-notes.md') {
-    token.attrSet('href', env.offline ? '#course-directory' : '/notes/learning-notes.md');
+    token.attrSet('href', env.offline ? '#course-directory' : 'notes/learning-notes.md');
   }
   return renderer.renderToken(tokens, i, options);
 };
@@ -51,6 +51,6 @@ export function readLessonNote(n) {
 export function noteDocument(markdown) {
   const title = escape(markdown.split('\n')[0].replace(/^#+\s*/, ''));
   return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title
-    + '</title><link rel="stylesheet" href="/appearance.css"><link rel="stylesheet" href="/note.css"><main class="standalone-note note-body">'
+    + '</title><link rel="stylesheet" href="../appearance.css"><link rel="stylesheet" href="../note.css"><main class="standalone-note note-body">'
     + renderNote(markdown) + '</main></html>';
 }
